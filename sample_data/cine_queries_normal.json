@@ -1,0 +1,38 @@
+[
+  {
+    "query_id": "Q-NORM-01",
+    "raw_query": "PL头 35mm T1.4 S35转LPL",
+    "target_body": "ARRI_LPL",
+    "target_sensor": "S35",
+    "lens_image_circle_mm": "31.10",
+    "rear_protrusion_mm": "12.00",
+    "expected_status": "ALLOW"
+  },
+  {
+    "query_id": "Q-NORM-02",
+    "raw_query": "ＥＦ口 50定 FF 转 ＲＦ口",
+    "target_body": "CANON_RF",
+    "target_sensor": "FF",
+    "lens_image_circle_mm": "43.27",
+    "rear_protrusion_mm": "10.00",
+    "expected_status": "ALLOW"
+  },
+  {
+    "query_id": "Q-NORM-03",
+    "raw_query": "LPL 75mm 2.0x变形宽银幕 转 E卡口",
+    "target_body": "SONY_E",
+    "target_sensor": "FF",
+    "lens_image_circle_mm": "46.31",
+    "rear_protrusion_mm": "11.50",
+    "expected_status": "ALLOW"
+  },
+  {
+    "query_id": "Q-NORM-04",
+    "raw_query": "徕卡M 28mm T2 转 尼康Z",
+    "target_body": "NIKON_Z",
+    "target_sensor": "FF",
+    "lens_image_circle_mm": "43.27",
+    "rear_protrusion_mm": "8.50",
+    "expected_status": "ALLOW"
+  }
+]

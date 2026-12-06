@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18403:8000"
+    environment:
+      LENS_MOUNT_HOST: "0.0.0.0"
+      LENS_MOUNT_PORT: "8000"
+      LENS_MOUNT_DB_PATH: "/app/data/lens_mount_query.db"
+      LENS_MOUNT_POLICY_PATH: "/app/configs/mount_lexicon_policy.json"
+      LENS_MOUNT_SEED_PATH: "/app/sample_data/mount_lexicon_seed.json"
+    volumes:
+      - lens_mount_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  lens_mount_data:

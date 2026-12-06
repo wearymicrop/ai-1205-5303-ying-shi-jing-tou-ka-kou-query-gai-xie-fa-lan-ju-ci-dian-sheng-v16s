@@ -1,0 +1,15 @@
+{
+  "policy_version": "2026.12.1",
+  "beam_width": 4,
+  "max_hops": 3,
+  "max_expansions": 32,
+  "hop_decay": 0.86,
+  "temperature": 1.15,
+  "ood_energy_threshold": -1.25,
+  "ood_min_raw_logit": 0.45,
+  "ood_min_token_coverage": 0.34,
+  "min_adapter_thickness_mm": "2.00",
+  "vignette_warn_ratio": "0.95",
+  "vignette_block_ratio": "0.88",
+  "rear_protrusion_margin_mm": "1.50"
+}

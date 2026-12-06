@@ -1,0 +1,73 @@
+{
+  "edition_id": "ed-2026.12.01",
+  "effective_from": "2026-12-01T00:00:00+00:00",
+  "effective_until": "2027-01-01T00:00:00+00:00",
+  "mounts": [
+    {"code": "ARRI_PL", "ffd_mm": "52.00", "throat_mm": "54.00", "default_circle_mm": "31.10", "aliases": ["PL", "PL口", "PL卡口", "ARRI PL"]},
+    {"code": "ARRI_LPL", "ffd_mm": "44.00", "throat_mm": "62.00", "default_circle_mm": "46.31", "aliases": ["LPL", "LPL口", "ARRI LPL"]},
+    {"code": "CANON_EF", "ffd_mm": "44.00", "throat_mm": "54.00", "default_circle_mm": "43.27", "aliases": ["EF", "EF口", "佳能EF", "EOS EF"]},
+    {"code": "CANON_RF", "ffd_mm": "20.00", "throat_mm": "54.00", "default_circle_mm": "43.27", "aliases": ["RF", "RF口", "佳能RF"]},
+    {"code": "SONY_E", "ffd_mm": "18.00", "throat_mm": "46.10", "default_circle_mm": "43.27", "aliases": ["E", "FE", "E口", "E卡口", "SONY E"]},
+    {"code": "NIKON_Z", "ffd_mm": "16.00", "throat_mm": "55.00", "default_circle_mm": "43.27", "aliases": ["Z", "Z口", "尼康Z"]},
+    {"code": "LEICA_M", "ffd_mm": "27.80", "throat_mm": "44.00", "default_circle_mm": "43.27", "aliases": ["M口", "LEICA M", "徕卡M"]},
+    {"code": "MFT", "ffd_mm": "19.25", "throat_mm": "38.00", "default_circle_mm": "21.63", "aliases": ["M43", "MFT", "微四三"]},
+    {"code": "PANAVISION_XPL", "ffd_mm": "40.00", "throat_mm": "64.00", "default_circle_mm": "46.70", "aliases": ["XPL", "PANAVISION XPL"]}
+  ],
+  "adapter_edges": [
+    {"lens_mount": "ARRI_PL", "body_mount": "ARRI_LPL", "min_thickness_mm": "8.00", "optical_relay": false, "weight": 0.96, "adapter_code": "K2.0018983"},
+    {"lens_mount": "ARRI_PL", "body_mount": "SONY_E", "min_thickness_mm": "34.00", "optical_relay": false, "weight": 0.93, "adapter_code": "METABONES-PL-E"},
+    {"lens_mount": "ARRI_PL", "body_mount": "CANON_RF", "min_thickness_mm": "32.00", "optical_relay": false, "weight": 0.92, "adapter_code": "WOODEN-PL-RF"},
+    {"lens_mount": "ARRI_PL", "body_mount": "NIKON_Z", "min_thickness_mm": "36.00", "optical_relay": false, "weight": 0.90, "adapter_code": "CIPRO-PL-Z"},
+    {"lens_mount": "ARRI_PL", "body_mount": "MFT", "min_thickness_mm": "32.75", "optical_relay": false, "weight": 0.85, "adapter_code": "METABONES-PL-M43"},
+    {"lens_mount": "ARRI_LPL", "body_mount": "SONY_E", "min_thickness_mm": "26.00", "optical_relay": false, "weight": 0.94, "adapter_code": "LEITZ-LPL-E"},
+    {"lens_mount": "ARRI_LPL", "body_mount": "CANON_RF", "min_thickness_mm": "24.00", "optical_relay": false, "weight": 0.92, "adapter_code": "LEITZ-LPL-RF"},
+    {"lens_mount": "CANON_EF", "body_mount": "SONY_E", "min_thickness_mm": "26.00", "optical_relay": false, "weight": 0.95, "adapter_code": "SIGMA-MC11"},
+    {"lens_mount": "CANON_EF", "body_mount": "CANON_RF", "min_thickness_mm": "24.00", "optical_relay": false, "weight": 0.98, "adapter_code": "CANON-EF-EOSR"},
+    {"lens_mount": "CANON_EF", "body_mount": "NIKON_Z", "min_thickness_mm": "28.00", "optical_relay": false, "weight": 0.89, "adapter_code": "FRINGER-EF-NZ"},
+    {"lens_mount": "CANON_EF", "body_mount": "MFT", "min_thickness_mm": "24.75", "optical_relay": false, "weight": 0.87, "adapter_code": "METABONES-EF-M43"},
+    {"lens_mount": "LEICA_M", "body_mount": "SONY_E", "min_thickness_mm": "9.80", "optical_relay": false, "weight": 0.91, "adapter_code": "VOIGTLANDER-VM-E"},
+    {"lens_mount": "LEICA_M", "body_mount": "NIKON_Z", "min_thickness_mm": "11.80", "optical_relay": false, "weight": 0.90, "adapter_code": "TTARTISAN-M-Z"},
+    {"lens_mount": "SONY_E", "body_mount": "NIKON_Z", "min_thickness_mm": "2.00", "optical_relay": false, "weight": 0.82, "adapter_code": "MEGADAP-ETZ21"},
+    {"lens_mount": "PANAVISION_XPL", "body_mount": "SONY_E", "min_thickness_mm": "22.00", "optical_relay": false, "weight": 0.88, "adapter_code": "PANA-XPL-E"}
+  ],
+  "ban_rules": [
+    {
+      "rule_id": "BAN-REAR-PROTRUSION-PL-MFT-BOOSTER",
+      "lens_mount": "ARRI_PL",
+      "body_mount": "MFT",
+      "sensor_format": "*",
+      "severity": 95,
+      "priority": 100,
+      "reason_code": "ERR_REAR_PROTRUSION_COLLISION",
+      "message": "PL 电影头后组深探入MFT转接环内腔时与快门挡板干涉",
+      "max_rear_protrusion_mm": "18.50",
+      "effective_from": "2026-12-01T00:00:00+00:00",
+      "effective_until": "2027-06-01T00:00:00+00:00"
+    },
+    {
+      "rule_id": "BAN-S35-ON-VV-VIGNETTE",
+      "lens_mount": "*",
+      "body_mount": "*",
+      "sensor_format": "VV",
+      "severity": 80,
+      "priority": 80,
+      "reason_code": "ERR_VIGNETTE_CIRCLE_DEFICIT",
+      "message": "S35 像场覆盖不足全画幅大画幅 VistaVision 传感器，四角存在明显暗角",
+      "min_coverage_ratio": "0.95",
+      "effective_from": "2026-12-01T00:00:00+00:00",
+      "effective_until": "2027-06-01T00:00:00+00:00"
+    },
+    {
+      "rule_id": "BAN-SHORT-ON-LONG-FLANGE",
+      "lens_mount": "*",
+      "body_mount": "*",
+      "sensor_format": "*",
+      "severity": 100,
+      "priority": 110,
+      "reason_code": "ERR_FLANGE_PHYSICAL_INCOMPATIBLE",
+      "message": "镜头法兰距短于机身法兰距且无光学中继镜组，无法无限远合焦",
+      "effective_from": "2026-12-01T00:00:00+00:00",
+      "effective_until": "2027-06-01T00:00:00+00:00"
+    }
+  ]
+}

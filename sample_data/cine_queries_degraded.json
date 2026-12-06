@@ -1,0 +1,42 @@
+[
+  {
+    "query_id": "Q-DEG-01",
+    "raw_query": "E卡口 24mm 转 PL口",
+    "target_body": "ARRI_PL",
+    "target_sensor": "S35",
+    "lens_image_circle_mm": "43.27",
+    "rear_protrusion_mm": "9.00",
+    "degradation_case": "SHORT_FLANGE_ON_DEEP_BODY",
+    "expected_status": "BLOCKED"
+  },
+  {
+    "query_id": "Q-DEG-02",
+    "raw_query": "PL头 18mm S35 挂 VV 全画幅",
+    "target_body": "SONY_E",
+    "target_sensor": "VV",
+    "lens_image_circle_mm": "28.20",
+    "rear_protrusion_mm": "14.00",
+    "degradation_case": "VIGNETTE_CIRCLE_UNDERFLOW",
+    "expected_status": "BLOCKED"
+  },
+  {
+    "query_id": "Q-DEG-03",
+    "raw_query": "PL口 🎬 50定\u200b转 M43 深后组21mm",
+    "target_body": "MFT",
+    "target_sensor": "MFT",
+    "lens_image_circle_mm": "31.10",
+    "rear_protrusion_mm": "21.00",
+    "degradation_case": "EMOJI_ZWSP_AND_REAR_COLLISION",
+    "expected_status": "BLOCKED"
+  },
+  {
+    "query_id": "Q-DEG-04",
+    "raw_query": "意式咖啡机 磨豆机 300W 不锈钢",
+    "target_body": "SONY_E",
+    "target_sensor": "FF",
+    "lens_image_circle_mm": "43.27",
+    "rear_protrusion_mm": "0.00",
+    "degradation_case": "NON_OPTIC_OOD_NOISE",
+    "expected_status": "REJECT_OOD"
+  }
+]
