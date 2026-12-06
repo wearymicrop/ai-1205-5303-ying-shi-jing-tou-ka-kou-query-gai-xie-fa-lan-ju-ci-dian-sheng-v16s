@@ -104,9 +104,13 @@ def resolve_mount_code(
     alias_map: Mapping[str, str] | None = None,
     mount_registry: Mapping[str, FlangeSpec] | None = None,
 ) -> Optional[FlangeSpec]:
-    """Resolve shorthand mount alias into canonical FlangeSpec."""
-    aliases = alias_map or DEFAULT_ALIAS_MAP
-    registry = mount_registry or DEFAULT_MOUNT_REGISTRY
+    """Resolve shorthand mount alias into canonical FlangeSpec.
+
+    Explicit empty maps are honored (a window-scoped edition with no matching
+    mount must not fall back to the built-in default dictionary).
+    """
+    aliases = DEFAULT_ALIAS_MAP if alias_map is None else alias_map
+    registry = DEFAULT_MOUNT_REGISTRY if mount_registry is None else mount_registry
     cleaned = re.sub(r"\s+", " ", raw_name.strip()).upper()
     canonical = aliases.get(cleaned) or aliases.get(raw_name.strip())
     if canonical and canonical in registry:

@@ -1,19 +1,57 @@
-"""SQLite WAL lexicon edition control, optimistic locking, and version switch."""
+"""SQLite WAL lexicon edition control, optimistic locking, window governance, and version switch."""
 
 from .contracts import (
+    DuplicateEditionError,
     EditionOverlapConflict,
+    EditionOverlapError,
+    EditionWindowConflictError,
     LexiconEdition,
+    OverlapConflictError,
     ReleasePublishRequest,
     ReleaseSwitchResult,
+    ReleaseWindowConflictError,
+    ServingEdition,
     VersionConflictError,
+    WindowConflictError,
+    WindowOverlapConflictError,
+    WindowSmoothClose,
 )
 from .service import MountReleaseSwitchService
+from .windowing import (
+    AdjudicationOutcome,
+    adjudicate_overlaps,
+    matching_edition_ids_at,
+    normalize_conflict_policy,
+    normalize_source_id,
+    parse_query_time,
+    parse_utc_instant,
+    select_edition_at,
+    window_contains,
+)
 
 __all__ = [
+    "AdjudicationOutcome",
+    "DuplicateEditionError",
     "EditionOverlapConflict",
+    "EditionOverlapError",
+    "EditionWindowConflictError",
     "LexiconEdition",
     "MountReleaseSwitchService",
+    "OverlapConflictError",
     "ReleasePublishRequest",
     "ReleaseSwitchResult",
+    "ReleaseWindowConflictError",
+    "ServingEdition",
     "VersionConflictError",
+    "WindowConflictError",
+    "WindowOverlapConflictError",
+    "WindowSmoothClose",
+    "adjudicate_overlaps",
+    "matching_edition_ids_at",
+    "normalize_conflict_policy",
+    "normalize_source_id",
+    "parse_query_time",
+    "parse_utc_instant",
+    "select_edition_at",
+    "window_contains",
 ]

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Sequence
+from typing import Any, Mapping, Optional, Sequence
 
 from ..flange_unit_norm.contracts import NormalizedOpticQuery
 from ..mount_graph_catalog.contracts import RewriteBeamTree
+from ..mount_release_switch.contracts import LexiconEdition
 from ..mount_release_switch.service import MountReleaseSwitchService
 from ..vignette_ban_fence.contracts import FenceDecision
 from .calibration import calibrate_temperature, score_rewrite_candidates, stable_softmax
@@ -34,13 +35,15 @@ class CineRewriteScorerService:
             if self._active_key != ("", ""):
                 self._invalidations += 1
             self._score_cache.clear()
-            policy = active.payload.get("policy", {})
-            self._temperature = float(policy.get("temperature", 1.15))
-            self._ood_energy_threshold = float(policy.get("ood_energy_threshold", -1.25))
-            self._ood_min_raw_logit = float(policy.get("ood_min_raw_logit", 0.45))
-            self._ood_min_token_coverage = float(policy.get("ood_min_token_coverage", 0.34))
+            self._apply_policy(active.payload.get("policy", {}))
             self._active_key = key
         return key
+
+    def _apply_policy(self, policy: Mapping[str, Any]) -> None:
+        self._temperature = float(policy.get("temperature", 1.15))
+        self._ood_energy_threshold = float(policy.get("ood_energy_threshold", -1.25))
+        self._ood_min_raw_logit = float(policy.get("ood_min_raw_logit", 0.45))
+        self._ood_min_token_coverage = float(policy.get("ood_min_token_coverage", 0.34))
 
     @property
     def invalidation_count(self) -> int:
@@ -51,8 +54,27 @@ class CineRewriteScorerService:
         query: NormalizedOpticQuery,
         beam_tree: RewriteBeamTree,
         fence: FenceDecision,
+        *,
+        edition: Optional[LexiconEdition] = None,
     ) -> RewriteScoreVerdict:
-        """Score rewrite candidates with cache key bound to (edition_id, config_hash)."""
+        """Score rewrite candidates with cache key bound to (edition_id, config_hash).
+
+        Passing ``edition`` scores a query-time window-resolved generation with
+        that edition's calibration/OOD policy and bypasses the shared head
+        cache (the verdict itself is always stamped with the beam tree edition).
+        """
+        if edition is not None:
+            policy = edition.payload.get("policy", {})
+            return score_rewrite_candidates(
+                query=query,
+                beam_tree=beam_tree,
+                fence=fence,
+                temperature=float(policy.get("temperature", 1.15)),
+                ood_energy_threshold=float(policy.get("ood_energy_threshold", -1.25)),
+                ood_min_raw_logit=float(policy.get("ood_min_raw_logit", 0.45)),
+                ood_min_token_coverage=float(policy.get("ood_min_token_coverage", 0.34)),
+            )
+
         edition_id, config_hash = self._sync_policy()
         cache_key = (
             edition_id,

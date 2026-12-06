@@ -8,6 +8,7 @@ from typing import Any, Mapping, Optional
 
 from ..flange_unit_norm.contracts import FlangeSpec, NormalizedOpticQuery
 from ..mount_graph_catalog.contracts import RewriteBeamTree
+from ..mount_release_switch.contracts import LexiconEdition
 from ..mount_release_switch.service import MountReleaseSwitchService
 from .contracts import BanRule, FenceDecision, InterferenceVerdict, VignetteBanTicket
 from .fence_rules import compile_ban_rules, evaluate_path_interference
@@ -24,6 +25,11 @@ class VignetteBanFenceService:
         self._policy: Mapping[str, Any] = {}
         self._decision_cache: dict[tuple[str, str, str, str, str, str], FenceDecision] = {}
         self._cache_invalidations = 0
+        # Compiled rule/mount/policy bundles for query-time window-resolved editions.
+        self._edition_bundles: dict[
+            tuple[str, str],
+            tuple[list[BanRule], dict[str, FlangeSpec], Mapping[str, Any]],
+        ] = {}
 
     def _sync_rules(self) -> tuple[str, str]:
         active = self._release_service.active_edition()
@@ -48,6 +54,28 @@ class VignetteBanFenceService:
             self._active_key = key
         return key
 
+    def _bundle_for_edition(
+        self, edition: LexiconEdition
+    ) -> tuple[str, str, list[BanRule], dict[str, FlangeSpec], Mapping[str, Any]]:
+        key = (edition.edition_id, edition.config_hash)
+        bundle = self._edition_bundles.get(key)
+        if bundle is None:
+            rules = compile_ban_rules(edition.payload)
+            mounts = {
+                str(m["code"]).upper(): FlangeSpec(
+                    mount_code=str(m["code"]).upper(),
+                    ffd_mm=Decimal(str(m["ffd_mm"])),
+                    throat_mm=Decimal(str(m["throat_mm"])),
+                    default_circle_mm=Decimal(str(m["default_circle_mm"])),
+                )
+                for m in edition.payload.get("mounts", [])
+            }
+            policy = dict(edition.payload.get("policy", {}))
+            bundle = (rules, mounts, policy)
+            self._edition_bundles[key] = bundle
+        rules, mounts, policy = bundle
+        return edition.edition_id, edition.config_hash, rules, mounts, policy
+
     @property
     def invalidation_count(self) -> int:
         return self._cache_invalidations
@@ -57,8 +85,29 @@ class VignetteBanFenceService:
         query: NormalizedOpticQuery,
         beam_tree: RewriteBeamTree,
         eval_at: Optional[datetime] = None,
+        edition: Optional[LexiconEdition] = None,
     ) -> FenceDecision:
-        """Evaluate all beam paths (or direct target) and return FenceDecision."""
+        """Evaluate all beam paths (or direct target) and return FenceDecision.
+
+        With ``edition`` supplied (query-time window resolution), rules, mount
+        specs and policy are compiled from that exact generation and rule
+        windows are tested at ``eval_at``.  Without it the WAL head bundle is
+        used with the existing decision cache.
+        """
+        if edition is not None:
+            edition_id, config_hash, rules, mount_specs, policy = self._bundle_for_edition(edition)
+            return self._evaluate_bundle(
+                query=query,
+                beam_tree=beam_tree,
+                eval_at=eval_at,
+                edition_id=edition_id,
+                config_hash=config_hash,
+                rules=rules,
+                mount_specs=mount_specs,
+                policy=policy,
+                use_cache=False,
+            )
+
         edition_id, config_hash = self._sync_rules()
         cache_key = (
             edition_id,
@@ -79,6 +128,34 @@ class VignetteBanFenceService:
                 cache_hit=True,
             )
 
+        decision = self._evaluate_bundle(
+            query=query,
+            beam_tree=beam_tree,
+            eval_at=eval_at,
+            edition_id=edition_id,
+            config_hash=config_hash,
+            rules=self._rules,
+            mount_specs=self._mounts,
+            policy=self._policy,
+            use_cache=True,
+        )
+        if eval_at is None:
+            self._decision_cache[cache_key] = decision
+        return decision
+
+    def _evaluate_bundle(
+        self,
+        *,
+        query: NormalizedOpticQuery,
+        beam_tree: RewriteBeamTree,
+        eval_at: Optional[datetime],
+        edition_id: str,
+        config_hash: str,
+        rules: list[BanRule],
+        mount_specs: Mapping[str, FlangeSpec],
+        policy: Mapping[str, Any],
+        use_cache: bool,
+    ) -> FenceDecision:
         verdicts: list[InterferenceVerdict] = []
         if beam_tree.paths:
             for path in beam_tree.paths:
@@ -86,9 +163,9 @@ class VignetteBanFenceService:
                     evaluate_path_interference(
                         query=query,
                         path=path,
-                        rules=self._rules,
-                        mount_specs=self._mounts,
-                        policy=self._policy,
+                        rules=rules,
+                        mount_specs=mount_specs,
+                        policy=policy,
                         eval_at=eval_at,
                     )
                 )
@@ -97,9 +174,9 @@ class VignetteBanFenceService:
                 evaluate_path_interference(
                     query=query,
                     path=None,
-                    rules=self._rules,
-                    mount_specs=self._mounts,
-                    policy=self._policy,
+                    rules=rules,
+                    mount_specs=mount_specs,
+                    policy=policy,
                     eval_at=eval_at,
                 )
             )
@@ -112,7 +189,7 @@ class VignetteBanFenceService:
                 seen_ids.add(v.winning_ticket.ticket_id)
                 tickets.append(v.winning_ticket)
 
-        decision = FenceDecision(
+        return FenceDecision(
             edition_id=edition_id,
             config_hash=config_hash,
             allowed_paths=allowed_paths,
@@ -120,6 +197,3 @@ class VignetteBanFenceService:
             blocked_tickets=tuple(tickets),
             cache_hit=False,
         )
-        if eval_at is None:
-            self._decision_cache[cache_key] = decision
-        return decision
